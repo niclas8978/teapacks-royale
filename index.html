@@ -48,6 +48,14 @@
 <div id="touchControls"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookArea" id="lookArea"></div><div class="lookLabel">RECHTS ZIEHEN: UMGUCKEN</div><div class="touchActions"><button id="jumpBtn">⬆️<br>SPRUNG</button><button id="shootBtn">✨<br>FEUER</button><button id="lootBtn">🎁<br>KISTE</button><button id="pickBtn">⛏️<br>ABBAU</button><button id="buildBtn">🧱<br>BAUEN</button><button id="exitBtn">↩️<br>LOBBY</button></div></div>
 <div id="result"><div class="resultCard"><h2 id="resultTitle">MATCH ENDE</h2><p id="resultText">Gut gespielt!</p><button class="gold" id="returnLobby">ZURÜCK IN DIE LOBBY</button></div></div>
 <div id="toast"></div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { ColladaLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/ColladaLoader.js";
