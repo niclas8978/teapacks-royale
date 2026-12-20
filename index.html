@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b2c">
-<title>TEAPACKS ROYALE V14 – Fixed Wall & Inventory Touch</title>
+<title>TEAPACKS ROYALE V16 – Colorful Island Map</title>
 <style>
 :root{--ink:#f7fbff;--muted:#b9c9d9;--gold:#ffcf4a;--blue:#61c7f2;--panel:rgba(13,27,45,.92);--line:rgba(255,255,255,.16);--green:#73e0a0;--red:#ff7777}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2c;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;font-weight:850;color:#142033;background:#e8f2ff;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.gold{background:var(--gold)}button.blue{background:#75cffa}button.green{background:#65d99b}button.ghost{color:white;background:#ffffff16;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:default}
@@ -34,7 +34,7 @@
 <div id="loadingScreen" aria-label="TEAPACKS ROYALE wird geladen"><div class="loadingPanel"><div class="loadingText">Deine Insel wird geladen ...</div><div class="loadingTrack"><div class="loadingFill"></div></div><div class="loadingMeta"><span>0%</span><span>⏱ Bitte warte 10 Sekunden ...</span><span>100%</span></div></div></div>
 
 <canvas id="gameCanvas"></canvas><div id="vignette"></div><div id="rotate">📱<br>Bitte drehe dein Gerät ins Querformat.</div>
-<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V14 · WALL & INVENTORY FIX</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
+<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V15 · COLORFUL ISLAND UPDATE</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
 <div id="lobby"><div class="lobbyPanel">
   <div class="characterLine"><div><h1 class="title">Deine Insel. Dein Team. Dein Drop.</h1><p class="subtitle">3D-Insel-Challenge mit 50 Bot-Mitspielern und schrumpfender Zone.</p></div><span class="chip" id="equippedChip">🧑‍🚀 Basis-Outfit</span></div>
   <div class="menuGrid"><button class="active" data-tab="play">▶ Spielen</button><button data-tab="shop">🛒 Shop</button><button data-tab="locker">🎒 Spind</button><button data-tab="pass">⭐ Pass</button><button data-tab="settings">⚙️ Optionen</button></div>
@@ -48,17 +48,15 @@
 <div id="touchControls"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookArea" id="lookArea"></div><div class="lookLabel">RECHTS ZIEHEN: UMGUCKEN</div><div class="touchActions"><button id="jumpBtn">⬆️<br>SPRUNG</button><button id="shootBtn">✨<br>FEUER</button><button id="lootBtn">🎁<br>KISTE</button><button id="pickBtn">⛏️<br>ABBAU</button><button id="buildBtn">🧱<br>BAUEN</button><button id="exitBtn">↩️<br>LOBBY</button></div></div>
 <div id="result"><div class="resultCard"><h2 id="resultTitle">MATCH ENDE</h2><p id="resultText">Gut gespielt!</p><button class="gold" id="returnLobby">ZURÜCK IN DIE LOBBY</button></div></div>
 <div id="toast"></div>
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import { ColladaLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/ColladaLoader.js";
-window.THREE=THREE;
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),SAVE='tpr_v8_3d_offline';
 const defaults={coins:10000,xp:0,level:1,name:'Spieler',mode:'Solo',owned:['base'],skin:'base',pass:false,pickaxeOwned:false};
 let data;try{data={...defaults,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch(e){data={...defaults}}
 const skins=[{id:'base',name:'Basis-Outfit',icon:'🧑‍🚀',price:0,color:0x287cb6},{id:'neon',name:'Neon-Entdecker',icon:'🌌',price:1000,color:0x2dd6cf},{id:'robot',name:'Pixel-Roboter',icon:'🤖',price:1200,color:0x9aa9b9},{id:'forest',name:'Waldläufer',icon:'🌲',price:1400,color:0x32854e},{id:'ice',name:'Eis-Wächter',icon:'❄️',price:1600,color:0x80cbe7},{id:'lava',name:'Lava-Kämpfer',icon:'🌋',price:1800,color:0xc65332},{id:'gold',name:'Gold-Agent',icon:'🥇',price:2500,color:0xc49b27}];
-let scene,camera,renderer,clock,player,zoneRing,chestTemplate=null,trees=[],rocks=[],chests=[],bots=[],decor=[],buildingColliders=[],inventoryItems=[],selectedSlot=0,gameMode='lobby',yaw=0,pitch=0,keys={},move={x:0,y:0},stickOn=false,lookOn=false,lastLookX=0,lastLookY=0,health=100,shield=50,wood=0,stone=0,gameTime=0,zoneRadius=190,zoneTick=0,toastTimer;
+let scene,camera,renderer,clock,player,zoneRing,jumpVelocity=0,jumpGrounded=true,trees=[],rocks=[],chests=[],bots=[],decor=[],buildingColliders=[],inventoryItems=[],selectedSlot=0,gameMode='lobby',yaw=0,pitch=0,keys={},move={x:0,y:0},stickOn=false,lookOn=false,lastLookX=0,lastLookY=0,health=100,shield=50,wood=0,stone=0,gameTime=0,zoneRadius=190,zoneTick=0,toastTimer;
 const gameWeapons=[{name:'Sternen-Blaster',icon:'✨',color:0x55ddff,damage:38,ammo:30},{name:'Neon-Pulsor',icon:'🔷',color:0x9875ff,damage:30,ammo:24},{name:'Sonnen-Strahler',icon:'🌟',color:0xffc64a,damage:48,ammo:12},{name:'Frost-Pulsor',icon:'❄️',color:0x9eeaff,damage:34,ammo:28},{name:'Wald-Werfer',icon:'🌿',color:0x76d66a,damage:26,ammo:40}];let activeWeapon=0,fireCooldown=0,ammo=0,reserveAmmo=0,pickaxeSelected=true,buildMode=false,buildings=[];
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){toast('Speicherplatz im Browser voll.')}}
 function money(n){return n.toLocaleString('de-DE')+' TP'}
@@ -71,7 +69,7 @@ $('passInfo').textContent=data.pass?'Battle Pass freigeschaltet · Level '+data.
 }
 function buySkin(id){let s=skins.find(x=>x.id===id);if(!s||data.owned.includes(id))return;if(data.coins<s.price){toast('Nicht genug TP!');return}data.coins-=s.price;data.owned.push(id);save();refreshUI();toast(s.name+' gekauft!')}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$('tab-'+b.dataset.tab).classList.add('active')});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{data.mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));let allies={Solo:0,Duo:1,Trio:2,Team:3}[data.mode];$('teamNotice').textContent=allies?`Du + ${allies} Team-Bot(s) auf der Insel.`:'Du erkundest die Insel mit 50 Bot-Mitspielern.';save()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{data.mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));let allies={Solo:0,Duo:1,Trio:2,Team:3}[data.mode];$('teamNotice').textContent=allies?`Du + ${allies} Team-Bot(s) auf der Insel.`:'SOLO: 50 einzelne Gegner – jeder gegen jeden.';save()});
 $('buyPass').onclick=()=>{if(data.pass)return;if(data.coins<1000){toast('Nicht genug TP!');return}data.coins-=1000;data.pass=true;save();refreshUI();toast('Battle Pass freigeschaltet!')};$('saveName').onclick=()=>{let n=$('playerName').value.trim();if(n.length<2){toast('Name muss mindestens 2 Zeichen haben.');return}data.name=n;save();toast('Name gespeichert!')};$('resetSave').onclick=()=>{if(confirm('Wirklich den lokalen Spielstand löschen?')){data={...defaults};save();refreshUI();toast('Spielstand zurückgesetzt.')}};
 if(!window.THREE){$('matchMsg')?.textContent;toast('3D-Bibliothek konnte nicht geladen werden. Internet zum ersten Laden benötigt.');}
 function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}function box(parent,x,y,z,w,h,d,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -95,9 +93,9 @@ let blaster=new THREE.Group();box(blaster,0,0,0,.16,.16,.7,mat(0x26394e));box(bl
 function updatePlayerSkin(){if(!player)return;let s=skins.find(x=>x.id===data.skin)||skins[0];let old=player.position.clone();scene.remove(player);player=makeHumanoid(s.color,false,s.id);player.position.copy(old);scene.add(player);updateHeldVisual()}
 function createTree(x,z,scale=1){let g=new THREE.Group();box(g,0,1.2,0,.42*scale,2.4*scale,.42*scale,mat(0x765034));box(g,0,3*scale,0,2.5*scale,2.4*scale,2.5*scale,mat(0x2e7947));box(g,-.5*scale,3.8*scale,.1,1.6*scale,1.4*scale,1.6*scale,mat(0x3e9452));g.position.set(x,0,z);scene.add(g);trees.push(g)}
 function createRock(x,z){let g=new THREE.Group();let r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25,0),mat(0x777f82));r.scale.set(1.3,.8,1);r.position.y=.7;r.castShadow=true;g.add(r);g.position.set(x,0,z);scene.add(g);rocks.push(g)}
-function createChest(x,z){let g=new THREE.Group();if(chestTemplate){let model=chestTemplate.clone(true);model.scale.setScalar(.6);model.position.y=.42;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.add(model)}else{box(g,0,.38,0,1.15,.72,.8,mat(0x9b622f));box(g,0,.78,0,1.2,.22,.85,mat(0xd29b42));box(g,0,.57,.43,.16,.27,.05,mat(0xffdf70))}g.position.set(x,0,z);scene.add(g);chests.push({obj:g,x,z,opened:false})}
+function createChest(x,z){let g=new THREE.Group();box(g,0,.38,0,1.15,.72,.8,mat(0x9b622f));box(g,0,.78,0,1.2,.22,.85,mat(0xd29b42));box(g,0,.57,.43,.16,.27,.05,mat(0xffdf70));g.position.set(x,0,z);scene.add(g);chests.push({obj:g,x,z,opened:false})}
 function createWorld(){scene=new THREE.Scene();scene.background=new THREE.Color(0x88c8e5);scene.fog=new THREE.Fog(0x88c8e5,75,260);scene.add(new THREE.HemisphereLight(0xdaf4ff,0x55724c,2));let sun=new THREE.DirectionalLight(0xffefcf,2.5);sun.position.set(-45,85,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x589957));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let ground=new THREE.Mesh(new THREE.CylinderGeometry(220,232,2.2,72),mat(0x63ad55));ground.position.y=-1.05;ground.receiveShadow=true;scene.add(ground);
 const zonePts=[];for(let i=0;i<160;i++){let a=i/160*Math.PI*2;zonePts.push(new THREE.Vector3(Math.cos(a)*190,.12,Math.sin(a)*190))}const zoneGeo=new THREE.BufferGeometry().setFromPoints(zonePts);zoneRing=new THREE.LineLoop(zoneGeo,new THREE.LineBasicMaterial({color:0x55ff9a,transparent:true,opacity:.9}));scene.add(zoneRing);const zoneWall=new THREE.Mesh(new THREE.CylinderGeometry(190,190,300,96,1,true),new THREE.MeshBasicMaterial({color:0x36ff78,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false}));zoneWall.position.y=150;zoneWall.name='zoneWall';scene.add(zoneWall);zoneRing.userData.wall=zoneWall;
 // water border and beaches
 let water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),mat(0x287f9d));water.rotation.x=-Math.PI/2;water.position.y=-.7;scene.add(water);
@@ -118,9 +116,49 @@ sites.forEach(([x,z,c])=>{
   for(let w of [-5,5])box(scene,x+w,3.5,z-8.05,2.5,2.3,.12,mat(0x9bd5df));
   createChest(x+5,z+11);createChest(x-7,z-10)
 });
+// Colorful named landmarks: each point of interest has a distinct silhouette and palette.
+function roadBetween(x1,z1,x2,z2,width=5){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const road=box(scene,(x1+x2)/2,.035,(z1+z2)/2,width,.07,len,mat(0x9c9277));road.rotation.y=Math.atan2(dx,dz);const stripe=box(scene,(x1+x2)/2,.078,(z1+z2)/2,.18,.025,len*.88,mat(0xe9d99b));stripe.rotation.y=road.rotation.y;}
+function hill(x,z,sx,sy,sz,color=0x5a984d){const h=new THREE.Mesh(new THREE.SphereGeometry(1,9,7),mat(color));h.scale.set(sx,sy,sz);h.position.set(x,sy*.55-.05,z);h.castShadow=true;h.receiveShadow=true;scene.add(h);return h}
+function landmarkBuilding(x,z,w,h,d,wall,roof){box(scene,x,h/2,z,w,h,d,mat(wall));const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,Math.max(2,h*.45),4),mat(roof));roofMesh.position.set(x,h+h*.2,z);roofMesh.rotation.y=Math.PI/4;roofMesh.castShadow=true;scene.add(roofMesh);for(let xx of [-.3,.3])box(scene,x+xx*w,h*.55,z+d/2+.03,w*.12,h*.3,.08,mat(0x9de4ed));}
+// Roads link the existing five settlements and the new landmarks.
+roadBetween(-85,-75,0,0,6);roadBetween(0,0,90,-80,6);roadBetween(0,0,-100,95,6);roadBetween(0,0,90,90,6);roadBetween(-85,-75,90,-80,4);
+// Pine Ridge: rolling green hills and a lookout tower in the northwest.
+hill(-145,-135,38,12,30,0x57964b);hill(-178,-95,26,9,34,0x6aaa50);hill(-130,-178,30,10,25,0x4f8847);
+box(scene,-150,8,-135,3,16,3,mat(0x80552f));box(scene,-150,16,-135,11,1,11,mat(0x9b713f));box(scene,-150,19,-135,7,5,7,mat(0x6b5138));
+// Sunny Shores: a small pier, beach huts and colorful umbrellas on the east coast.
+for(let i=0;i<4;i++){let x=145+i*7;box(scene,x,.45,125,5,.9,5,mat(i%2?0xf0b64d:0x58b8cf));let pole=box(scene,x,2.1,125,.18,3,.18,mat(0x80552f));const canopy=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.1,8),mat(i%2?0xf05e58:0xf4df75));canopy.position.set(x,3.8,125);scene.add(canopy)}
+for(let i=0;i<5;i++)box(scene,155+i*5,.25,145,4,.5,13,mat(0x9b7049));
+// Dusty Depot: barn, silo and hay bales in the southwest.
+landmarkBuilding(-145,135,17,9,14,0xb64d3e,0x713b35);const silo=new THREE.Mesh(new THREE.CylinderGeometry(4,4,13,12),mat(0xb9c4c6));silo.position.set(-126,6.5,130);scene.add(silo);const siloTop=new THREE.Mesh(new THREE.ConeGeometry(4.5,3,12),mat(0x9b4140));siloTop.position.set(-126,14.5,130);scene.add(siloTop);for(let i=0;i<5;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,2.2,10),mat(0xd7b34d));bale.rotation.z=Math.PI/2;bale.position.set(-155+i*4,.95,153);scene.add(bale)}
+// Neon Junction: gas station and a bright roadside sign in the southeast.
+box(scene,133,2,70,20,4,13,mat(0xe6e1d2));box(scene,133,4.4,70,22,.8,15,mat(0x39a9c5));box(scene,133,5,70,7,.25,15,mat(0xe8a84b));for(let i=0;i<3;i++){box(scene,124+i*8,1.4,80,3,2,2,mat(0x4b6575));box(scene,124+i*8,2.5,80,3,.25,2.1,mat(0xe9d75c))}box(scene,150,5,59,.8,10,.8,mat(0x535f70));box(scene,150,10,59,8,3,.8,mat(0xf04e70));
+// Crystal Lake and waterfall-like blue stream winding toward the southern shore.
+const lake=new THREE.Mesh(new THREE.CircleGeometry(17,32),mat(0x3aa9d0));lake.rotation.x=-Math.PI/2;lake.position.set(12,.045,142);scene.add(lake);for(let i=0;i<9;i++){let x=2+i*3.1,z=122-i*2.6;let seg=box(scene,x,.055,z,4,.05,8,mat(0x3aa9d0));seg.rotation.y=.35}
+// Rocky peaks frame the island without blocking the main playable routes.
+for(const [x,z,sx,sy,sz] of [[-25,-165,20,24,17],[20,-175,27,31,20],[72,145,22,18,19],[-185,20,20,22,18]]){const peak=new THREE.Mesh(new THREE.ConeGeometry(sx,sy,7),mat(0x7d8b8b));peak.position.set(x,sy/2-.2,z);peak.castShadow=true;scene.add(peak);const cap=new THREE.Mesh(new THREE.ConeGeometry(sx*.36,sy*.38,7),mat(0xe6f0ed));cap.position.set(x,sy*.78,z);scene.add(cap)}
+// V16: larger continuous landscape forms instead of isolated decorative bumps.
+// Broad rolling ridges, wooded foothills and a dramatic mountain chain frame the island.
+for(const [x,z,sx,sy,sz,c] of [
+ [-115,-145,62,18,42,0x5b984e],[-165,-35,48,15,62,0x659f50],[-80,150,62,17,42,0x5a9148],
+ [118,-145,58,16,42,0x629b4d],[155,25,48,14,55,0x579047],[120,150,55,16,38,0x689f50],
+ [-25,-120,48,12,32,0x75aa56],[55,110,48,13,35,0x6da052]]) hill(x,z,sx,sy,sz,c);
+// Layered rocky mountain range on the far north and west, with snow-tipped summits.
+for(const [x,z,r,h] of [[-90,-188,25,46],[-45,-198,30,58],[5,-202,24,49],[55,-190,28,54],[105,-175,23,42],[-198,-95,25,45],[-205,-40,30,55],[-195,25,23,43]]){
+ const base=new THREE.Mesh(new THREE.ConeGeometry(r,h,9,3),mat(0x687a78));base.position.set(x,h*.48-.3,z);base.castShadow=true;base.receiveShadow=true;scene.add(base);
+ const snow=new THREE.Mesh(new THREE.ConeGeometry(r*.39,h*.34,9,2),mat(0xe4eeee));snow.position.set(x,h*.84,z);scene.add(snow);
+ const foothill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),mat(0x547e48));foothill.scale.set(r*1.65,7,r*1.4);foothill.position.set(x,3,z+8);foothill.receiveShadow=true;scene.add(foothill);
+}
+// Forest belts make the spaces between settlements feel like real regions.
+for(const [cx,cz,count,spread] of [[-125,15,34,32],[35,-125,30,28],[120,35,28,26],[-35,135,25,25]]){
+ for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=Math.random()*spread;createTree(cx+Math.cos(a)*r,cz+Math.sin(a)*r,.85+Math.random()*.75)}
+}
+// A winding river through the eastern valley.
+for(let i=0;i<18;i++){const t=i/17,x=42+Math.sin(t*5)*22,z=-105+t*190;const waterSeg=new THREE.Mesh(new THREE.PlaneGeometry(7,15),mat(0x319fca));waterSeg.rotation.x=-Math.PI/2;waterSeg.rotation.z=-.12;waterSeg.position.set(x,.06,z);scene.add(waterSeg)}
+// Beach edge and palm-like trees add a readable island silhouette.
+for(let i=0;i<28;i++){let a=i/28*Math.PI*2,x=Math.cos(a)*207,z=Math.sin(a)*207;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,5,6),mat(0x89603a));trunk.position.set(x,2.5,z);trunk.rotation.z=Math.cos(a)*.12;scene.add(trunk);for(let j=0;j<5;j++){const leaf=box(scene,x+Math.cos(j*1.256)*1.8,5,z+Math.sin(j*1.256)*1.8,3,.18,.8,mat(0x31965b));leaf.rotation.y=j*1.256;}}
 for(let i=0;i<28;i++){let a=Math.random()*6.28,r=10+Math.random()*165;createChest(Math.cos(a)*r,Math.sin(a)*r)}
 player=makeHumanoid((skins.find(x=>x.id===data.skin)||skins[0]).color,false,(skins.find(x=>x.id===data.skin)||skins[0]).id);scene.add(player);
-for(let i=0;i<50;i++){let a=Math.random()*6.28,r=45+Math.random()*130,sk=skins[(i% (skins.length-1))+1],b=makeHumanoid(sk.color,true,sk.id);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(b);bots.push({obj:b,think:Math.random()*2,phase:Math.random()*7,alive:true,skin:sk.id,opened:0,targetChest:null})}
+for(let i=0;i<50;i++){let a=Math.random()*6.28,r=45+Math.random()*130,sk=skins[(i% (skins.length-1))+1],b=makeHumanoid(sk.color,true,sk.id);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(b);bots.push({obj:b,think:Math.random()*0.5,phase:Math.random()*7,alive:true,health:100,skin:sk.id,opened:0,targetChest:null,target:null,fire:Math.random(),wanderAngle:Math.random()*Math.PI*2})}
 }
 function init3d(){if(!window.THREE)return;renderer=new THREE.WebGLRenderer({canvas:$('gameCanvas'),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,900);clock=new THREE.Clock();createWorld();camera.position.set(0,3,7);camera.lookAt(0,1,0);animate()}
 const islandFinds=gameWeapons.map(w=>({name:w.name,icon:w.icon,weapon:true}));
@@ -142,12 +180,32 @@ function collidesWithHouse(x,z){
   return x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ;
  });
 }
-function enterGame(){if(!renderer){toast('3D-Spiel lädt nicht. Bitte Internetverbindung zum Laden der Grafikbibliothek prüfen.');return}gameMode='game';health=100;shield=50;wood=0;stone=0;gameTime=0;zoneRadius=190;zoneTick=0;inventoryItems=[null,null,null,null,null];selectedSlot=5;activeWeapon=-1;pickaxeSelected=true;ammo=0;reserveAmmo=0;wood=0;$('woodText').textContent='0';$('weaponText').textContent='Spitzhacke';$('ammoText').textContent='—';$('crosshair').style.setProperty('--aim-color','#ffffff');renderInventory();updateHeldVisual();player.position.set(0,0,8);yaw=0;pitch=0;bots.forEach((b,i)=>{b.alive=true;b.health=100;b.obj.visible=true;b.opened=0;b.targetChest=null;let a=i/50*Math.PI*2,r=45+(i%10)*13;b.obj.position.set(Math.cos(a)*r,0,Math.sin(a)*r)});chests.forEach(c=>{c.opened=false;c.obj.visible=true});if(zoneRing)zoneRing.scale.setScalar(1);$('lobby').style.display='none';$('gameHud').style.display='block';$('touchControls').style.display='block';$('topbar').style.display='none';$('vignette').style.display='block';$('botCount').textContent=bots.length;toast('Insel-Challenge gestartet! Bleib in der grünen Zone und sammle Fundstücke.')}
+function botBlocked(x,z,self){
+ const r=.58;
+ if(collidesWithHouse(x,z))return true;
+ // Keep each NPC physically separate: they cannot stack into a moving crowd.
+ for(const other of bots){if(other===self||!other.alive)continue;if(Math.hypot(x-other.obj.position.x,z-other.obj.position.z)<1.55)return true}
+ return false;
+}
+function moveBot(b,dx,dz){
+ const x=b.obj.position.x+dx,z=b.obj.position.z+dz;
+ if(!botBlocked(x,b.obj.position.z,b))b.obj.position.x=x;
+ if(!botBlocked(b.obj.position.x,z,b))b.obj.position.z=z;
+}
+function botShoot(attacker,target,isPlayer){
+ if(!target||(!isPlayer&&!target.alive))return;
+ if(isPlayer){let damage=7; if(shield>0){let take=Math.min(shield,damage);shield-=take;damage-=take}health=Math.max(0,health-damage);$('hpText').textContent=health;$('shieldText').textContent=shield;$('hpBar').style.width=health+'%';if(health<=0&&gameMode==='game'){gameMode='over';showResult('RUNDE BEENDET','Ein Gegner hat dich besiegt.')}}
+ else {target.health=Math.max(0,(target.health??100)-10);if(target.health<=0){target.alive=false;target.obj.visible=false;target.target=null;updateHud()}}
+ // Brief visible tracer so NPC firefights can be seen from a distance.
+ const start=attacker.obj.position.clone();start.y+=1.35;const end=target.position?target.position.clone():target.obj.position.clone();end.y+=1.2;
+ const geo=new THREE.BufferGeometry().setFromPoints([start,end]);const beam=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffdf75,transparent:true,opacity:.9}));scene.add(beam);setTimeout(()=>{scene.remove(beam);geo.dispose()},110);
+}
+function enterGame(){if(!renderer){toast('3D-Spiel lädt nicht. Bitte Internetverbindung zum Laden der Grafikbibliothek prüfen.');return}gameMode='game';health=100;shield=50;wood=0;stone=0;gameTime=0;zoneRadius=190;zoneTick=0;inventoryItems=[null,null,null,null,null];selectedSlot=5;activeWeapon=-1;pickaxeSelected=true;ammo=0;reserveAmmo=0;wood=0;$('woodText').textContent='0';$('weaponText').textContent='Spitzhacke';$('ammoText').textContent='—';$('crosshair').style.setProperty('--aim-color','#ffffff');renderInventory();updateHeldVisual();player.position.set(0,0,8);jumpVelocity=0;jumpGrounded=true;yaw=0;pitch=0;bots.forEach((b,i)=>{b.alive=true;b.health=100;b.obj.visible=true;b.opened=0;b.health=100;b.targetChest=null;b.target=null;b.think=Math.random()*.4;b.fire=Math.random();b.wanderAngle=Math.random()*Math.PI*2;let a=i/50*Math.PI*2,r=45+(i%10)*13;b.obj.position.set(Math.cos(a)*r,0,Math.sin(a)*r)});chests.forEach(c=>{c.opened=false;c.obj.visible=true});if(zoneRing)zoneRing.scale.setScalar(1);$('lobby').style.display='none';$('gameHud').style.display='block';$('touchControls').style.display='block';$('topbar').style.display='none';$('vignette').style.display='block';$('botCount').textContent=bots.length;toast('SOLO gestartet! 50 Gegner kämpfen jeder gegen jeden. Bleib in der Zone!')}
 function exitGame(){gameMode='lobby';inventoryItems=[];renderInventory();$('lobby').style.display='flex';$('gameHud').style.display='none';$('touchControls').style.display='none';$('topbar').style.display='flex';$('result').style.display='none';save();refreshUI()}
 function showResult(title,text){$('resultTitle').textContent=title;$('resultText').textContent=text;if(title.toLowerCase().includes('sieg')){$('resultTitle').textContent='🏆 EPISCHER SIEG! 🏆';$('resultTitle').style.color='#ffd84d';$('resultTitle').style.fontSize='clamp(30px,7vw,64px)';$('result').style.background='radial-gradient(circle at 50% 25%,#ffe47a 0%,#b55cff 22%,#33206f 48%,#07111fee 78%)';$('result').style.border='8px solid #ffd84d';$('result').style.boxShadow='inset 0 0 80px #ffdf6a66';} $('result').style.display='flex';}
 function updateHud(){$('hpText').textContent=health;$('shieldText').textContent=shield;$('hpBar').style.width=Math.max(0,health)+'%';$('botCount').textContent=bots.filter(b=>b.alive).length;$('woodText').textContent=wood;if($('stoneText'))$('stoneText').textContent=stone;$('zoneInfo').textContent='🟢 Zone: '+Math.round(zoneRadius)+' m'}
 function shoot(){if(gameMode!=='game'||fireCooldown>0||pickaxeSelected||ammo<=0)return;fireCooldown=.32;ammo--;updateAmmo();const w=gameWeapons[activeWeapon]||gameWeapons[0];const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(bots.filter(b=>b.alive).map(b=>b.obj),true);let hit=null;if(hits.length){let o=hits[0].object;while(o&&!hit){hit=bots.find(b=>b.alive&&b.obj===o);o=o.parent}}if(hit){hit.health=(hit.health??100)-w.damage;if(hit.health<=0){hit.alive=false;hit.obj.visible=false;toast('Bot ausgeschieden!')}else toast('Treffer!');updateHud()}else toast('Blaster abgefeuert!')}
-function jump(){if(gameMode!=='game')return;player.position.y=1.2;setTimeout(()=>{if(player&&gameMode==='game')player.position.y=0},380)}
+function jump(){if(gameMode!=='game'||!jumpGrounded)return;jumpVelocity=9.2;jumpGrounded=false;}
 function mineTree(){if(gameMode!=='game')return;selectSlot(5);const t=trees.find(x=>Math.hypot(x.position.x-player.position.x,x.position.z-player.position.z)<5);if(!t){toast('Geh näher an einen Baum.');return}scene.remove(t);trees=trees.filter(x=>x!==t);wood+=25;$('woodText').textContent=wood;toast('+25 Holz gesammelt!')}
 function buildWall(){if(gameMode!=='game')return;if(wood<10){toast('Du brauchst 10 Holz zum Bauen.');return}const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const x=player.position.x+dir.x*4,z=player.position.z+dir.z*4;const wall=box(scene,x,1.5,z,4,3,.35,mat(0x9b7048));wall.rotation.y=yaw;buildings.push(wall);buildingColliders.push({x,z,angle:yaw,hx:2,hz:.175});wood-=10;$('woodText').textContent=wood;toast('Wand gebaut! Du kannst nicht hindurchgehen. −10 Holz')}
 function loot(){if(gameMode!=='game')return;let c=chests.find(c=>!c.opened&&Math.hypot(c.x-player.position.x,c.z-player.position.z)<7);if(c){c.opened=true;c.obj.visible=false;wood+=Math.floor(10+Math.random()*20);addIslandFind();data.xp+=20;save();refreshUI();updateHud()}else toast('Keine Kiste in der Nähe')}
@@ -158,15 +216,42 @@ $('gameCanvas').addEventListener('pointerdown',e=>{if(gameMode!=='game'||e.point
 const stick=$('stick'),nub=$('nub');stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(stickOn)moveStick(e)});function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,48/(len||1));move.x=dx*k/48;move.y=dy*k/48;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`}function endStick(){stickOn=false;move={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 $('lookArea').addEventListener('pointerdown',e=>{lookOn=true;lastLookX=e.clientX;lastLookY=e.clientY;$('lookArea').setPointerCapture(e.pointerId)});$('lookArea').addEventListener('pointermove',e=>{if(!lookOn)return;let dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;yaw-=dx*.006;pitch=Math.max(-.55,Math.min(.8,pitch-dy*.005));lastLookX=e.clientX;lastLookY=e.clientY});$('lookArea').addEventListener('pointerup',()=>lookOn=false);$('lookArea').addEventListener('pointercancel',()=>lookOn=false);
 function animate(){requestAnimationFrame(animate);if(!renderer||!scene)return;let dt=Math.min(clock.getDelta(),.05);if(gameMode==='game'){fireCooldown=Math.max(0,fireCooldown-dt);gameTime+=dt;zoneRadius=Math.max(12,190-gameTime*.72);if(zoneRing){zoneRing.scale.setScalar(zoneRadius/190);if(zoneRing.userData.wall)zoneRing.userData.wall.scale.set(zoneRadius/190,1,zoneRadius/190);}zoneTick+=dt;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-move.y;let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+move.x;let len=Math.hypot(forward,side);if(len>1){forward/=len;side/=len}let speed=9;let nextX=player.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;let nextZ=player.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;nextX=Math.max(-205,Math.min(205,nextX));nextZ=Math.max(-205,Math.min(205,nextZ));if(!collidesWithHouse(nextX,player.position.z))player.position.x=nextX;if(!collidesWithHouse(player.position.x,nextZ))player.position.z=nextZ;player.rotation.y=yaw+Math.PI;
-// Bots explore independently, visit chests and never attack one another or the player.
-for(let b of bots){if(!b.alive)continue;b.think-=dt;b.fire=(b.fire??Math.random())-dt;if(!b.targetChest||b.targetChest.opened){b.targetChest=chests.filter(c=>!c.opened).sort((a,c)=>Math.hypot(a.x-b.obj.position.x,a.z-b.obj.position.z)-Math.hypot(c.x-b.obj.position.x,c.z-b.obj.position.z))[0]||null}if(b.targetChest){let dx=b.targetChest.x-b.obj.position.x,dz=b.targetChest.z-b.obj.position.z,d=Math.hypot(dx,dz);if(d>2.2){b.obj.position.x+=dx/d*2.15*dt;b.obj.position.z+=dz/d*2.15*dt;b.obj.rotation.y=Math.atan2(dx,dz)}else{b.targetChest.opened=true;b.targetChest.obj.visible=false;b.opened++;b.targetChest=null}}else{b.phase+=dt;let px=player.position.x-b.obj.position.x,pz=player.position.z-b.obj.position.z,pd=Math.hypot(px,pz);if(pd<32){b.obj.position.x+=px/Math.max(pd,.01)*3.1*dt;b.obj.position.z+=pz/Math.max(pd,.01)*3.1*dt;b.obj.rotation.y=Math.atan2(px,pz);if(pd<25&&b.fire<=0){b.fire=1.05+Math.random()*.55;health=Math.max(0,health-5);$('hpText').textContent=health;$('hpBar').style.width=health+'%';if(health<=0){gameMode='over';showResult('RUNDE BEENDET','Ein Bot hat dich besiegt.');}}}else{b.obj.position.x+=Math.sin(b.phase)*.95*dt;b.obj.position.z+=Math.cos(b.phase)*.95*dt}}}
+// SOLO-FREE-FOR-ALL AI: every bot is an independent opponent. No squads or shared targets.
+for(let b of bots){
+ if(!b.alive)continue;
+ b.think-=dt;b.fire=(b.fire??Math.random())-dt;
+ if(b.think<=0){
+  b.think=.28+Math.random()*.28;
+  // Pick the nearest living opponent individually (other NPCs and the human player).
+  let best=null,bestD=Infinity,isHuman=false;
+  const pd=Math.hypot(player.position.x-b.obj.position.x,player.position.z-b.obj.position.z);
+  if(pd<95){best=player;bestD=pd;isHuman=true}
+  for(const other of bots){if(other===b||!other.alive)continue;const d=Math.hypot(other.obj.position.x-b.obj.position.x,other.obj.position.z-b.obj.position.z);if(d<bestD&&d<95){best=other.obj;bestD=d;isHuman=false}}
+  b.target=best;b.targetIsPlayer=isHuman;
+ }
+ let target=b.target;
+ if(target&&(!b.targetIsPlayer&&!bots.some(o=>o.alive&&o.obj===target))){b.target=null;target=null}
+ if(target){
+  const tx=target.position.x-b.obj.position.x,tz=target.position.z-b.obj.position.z,d=Math.hypot(tx,tz);
+  b.obj.rotation.y=Math.atan2(tx,tz);
+  // Close in alone, but leave enough space to fire instead of forming a pile.
+  if(d>11){const step=Math.min(3.35*dt,d-9);moveBot(b,tx/Math.max(d,.001)*step,tz/Math.max(d,.001)*step)}
+  else if(d<7.5){b.wanderAngle+=Math.PI*.8*dt;moveBot(b,Math.cos(b.wanderAngle)*1.6*dt,Math.sin(b.wanderAngle)*1.6*dt)}
+  if(d<29&&b.fire<=0){b.fire=.9+Math.random()*.55;botShoot(b,target,!!b.targetIsPlayer)}
+ }else{
+  // Independent wandering direction; no follow-the-leader behaviour.
+  b.wanderAngle+=(Math.random()-.5)*dt*.9;moveBot(b,Math.sin(b.wanderAngle)*1.25*dt,Math.cos(b.wanderAngle)*1.25*dt);
+ }
+}
+// Real jump arc with upward velocity, gravity and a grounded state.
+if(!jumpGrounded){jumpVelocity-=23*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;jumpGrounded=true}}
 if(zoneTick>=1){zoneTick=0;let pd=Math.hypot(player.position.x,player.position.z);if(pd>zoneRadius){health=Math.max(0,health-8);toast('Außerhalb der sicheren Zone!');if(health<=0){gameMode='over';showResult('RUNDE BEENDET','Du warst außerhalb der sicheren Zone.');}}for(let b of bots){if(b.alive&&Math.hypot(b.obj.position.x,b.obj.position.z)>zoneRadius){b.alive=false;b.obj.visible=false}}updateHud();if(bots.every(b=>!b.alive)&&gameMode==='game'){gameMode='over';data.coins+=100;data.xp+=100;save();refreshUI();showResult('SIEG!','Du bist der letzte Teilnehmer! +100 TP und +100 XP.')}}
 let target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);let dist=5.4;let cx=target.x+Math.sin(yaw)*dist,cz=target.z+Math.cos(yaw)*dist,cy=target.y+2.6-pitch*4;camera.position.lerp(new THREE.Vector3(cx,cy,cz),1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+pitch*3.5,target.z);const ret=$('crosshair');if(ret){ret.style.transform='translate(-50%,-50%)';}
 }else{player.rotation.y+=dt*.32;camera.position.lerp(new THREE.Vector3(0,4.2,10.5),.04);camera.lookAt(0,1.1,0)}renderer.render(scene,camera)}
 addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const loadingScreen=$('loadingScreen');setTimeout(()=>{loadingScreen.classList.add('done');setTimeout(()=>loadingScreen.remove(),750)},10000);
-refreshUI();$('teamNotice').textContent=data.mode==='Solo'?'Du erkundest die Insel mit 50 Bot-Mitspielern.':`Du + ${{Duo:1,Trio:2,Team:3}[data.mode]||1} Team-Bot(s) gegen Bot-Gegner.`;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===data.mode));
-if(window.THREE){const chestLoader=new ColladaLoader();chestLoader.load('./assets/chest/model/model.dae',collada=>{chestTemplate=collada.scene;init3d()},undefined,error=>{console.warn('Kistenmodell konnte nicht geladen werden:',error);init3d();toast('3D-Kiste nicht geladen – ersatzweise Standard-Kisten.')})}else{toast('3D-Bibliothek nicht geladen. Zum ersten Laden ist Internet erforderlich.')}
+refreshUI();$('teamNotice').textContent=data.mode==='Solo'?'SOLO: 50 einzelne Gegner – jeder gegen jeden.':`Du + ${{Duo:1,Trio:2,Team:3}[data.mode]||1} Team-Bot(s) gegen Bot-Gegner.`;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===data.mode));
+if(window.THREE){init3d()}else{toast('3D-Bibliothek nicht geladen. Zum ersten Laden ist Internet erforderlich.')}
 })();
 </script>
 </body>
