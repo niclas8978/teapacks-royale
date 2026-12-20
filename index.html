@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b2c">
-<title>TEAPACKS ROYALE V14 – Fixed Wall & Inventory Touch</title>
+<title>TEAPACKS ROYALE V15 – Colorful Island Map</title>
 <style>
 :root{--ink:#f7fbff;--muted:#b9c9d9;--gold:#ffcf4a;--blue:#61c7f2;--panel:rgba(13,27,45,.92);--line:rgba(255,255,255,.16);--green:#73e0a0;--red:#ff7777}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2c;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;font-weight:850;color:#142033;background:#e8f2ff;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.gold{background:var(--gold)}button.blue{background:#75cffa}button.green{background:#65d99b}button.ghost{color:white;background:#ffffff16;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:default}
@@ -34,7 +34,7 @@
 <div id="loadingScreen" aria-label="TEAPACKS ROYALE wird geladen"><div class="loadingPanel"><div class="loadingText">Deine Insel wird geladen ...</div><div class="loadingTrack"><div class="loadingFill"></div></div><div class="loadingMeta"><span>0%</span><span>⏱ Bitte warte 10 Sekunden ...</span><span>100%</span></div></div></div>
 
 <canvas id="gameCanvas"></canvas><div id="vignette"></div><div id="rotate">📱<br>Bitte drehe dein Gerät ins Querformat.</div>
-<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V14 · WALL & INVENTORY FIX</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
+<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V15 · COLORFUL ISLAND UPDATE</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
 <div id="lobby"><div class="lobbyPanel">
   <div class="characterLine"><div><h1 class="title">Deine Insel. Dein Team. Dein Drop.</h1><p class="subtitle">3D-Insel-Challenge mit 50 Bot-Mitspielern und schrumpfender Zone.</p></div><span class="chip" id="equippedChip">🧑‍🚀 Basis-Outfit</span></div>
   <div class="menuGrid"><button class="active" data-tab="play">▶ Spielen</button><button data-tab="shop">🛒 Shop</button><button data-tab="locker">🎒 Spind</button><button data-tab="pass">⭐ Pass</button><button data-tab="settings">⚙️ Optionen</button></div>
@@ -95,7 +95,7 @@ function createTree(x,z,scale=1){let g=new THREE.Group();box(g,0,1.2,0,.42*scale
 function createRock(x,z){let g=new THREE.Group();let r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25,0),mat(0x777f82));r.scale.set(1.3,.8,1);r.position.y=.7;r.castShadow=true;g.add(r);g.position.set(x,0,z);scene.add(g);rocks.push(g)}
 function createChest(x,z){let g=new THREE.Group();box(g,0,.38,0,1.15,.72,.8,mat(0x9b622f));box(g,0,.78,0,1.2,.22,.85,mat(0xd29b42));box(g,0,.57,.43,.16,.27,.05,mat(0xffdf70));g.position.set(x,0,z);scene.add(g);chests.push({obj:g,x,z,opened:false})}
 function createWorld(){scene=new THREE.Scene();scene.background=new THREE.Color(0x88c8e5);scene.fog=new THREE.Fog(0x88c8e5,75,260);scene.add(new THREE.HemisphereLight(0xdaf4ff,0x55724c,2));let sun=new THREE.DirectionalLight(0xffefcf,2.5);sun.position.set(-45,85,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mat(0x589957));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let ground=new THREE.Mesh(new THREE.CylinderGeometry(220,232,2.2,72),mat(0x63ad55));ground.position.y=-1.05;ground.receiveShadow=true;scene.add(ground);
 const zonePts=[];for(let i=0;i<160;i++){let a=i/160*Math.PI*2;zonePts.push(new THREE.Vector3(Math.cos(a)*190,.12,Math.sin(a)*190))}const zoneGeo=new THREE.BufferGeometry().setFromPoints(zonePts);zoneRing=new THREE.LineLoop(zoneGeo,new THREE.LineBasicMaterial({color:0x55ff9a,transparent:true,opacity:.9}));scene.add(zoneRing);const zoneWall=new THREE.Mesh(new THREE.CylinderGeometry(190,190,300,96,1,true),new THREE.MeshBasicMaterial({color:0x36ff78,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false}));zoneWall.position.y=150;zoneWall.name='zoneWall';scene.add(zoneWall);zoneRing.userData.wall=zoneWall;
 // water border and beaches
 let water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),mat(0x287f9d));water.rotation.x=-Math.PI/2;water.position.y=-.7;scene.add(water);
@@ -116,6 +116,28 @@ sites.forEach(([x,z,c])=>{
   for(let w of [-5,5])box(scene,x+w,3.5,z-8.05,2.5,2.3,.12,mat(0x9bd5df));
   createChest(x+5,z+11);createChest(x-7,z-10)
 });
+// Colorful named landmarks: each point of interest has a distinct silhouette and palette.
+function roadBetween(x1,z1,x2,z2,width=5){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const road=box(scene,(x1+x2)/2,.035,(z1+z2)/2,width,.07,len,mat(0x9c9277));road.rotation.y=Math.atan2(dx,dz);const stripe=box(scene,(x1+x2)/2,.078,(z1+z2)/2,.18,.025,len*.88,mat(0xe9d99b));stripe.rotation.y=road.rotation.y;}
+function hill(x,z,sx,sy,sz,color=0x5a984d){const h=new THREE.Mesh(new THREE.SphereGeometry(1,9,7),mat(color));h.scale.set(sx,sy,sz);h.position.set(x,sy*.55-.05,z);h.castShadow=true;h.receiveShadow=true;scene.add(h);return h}
+function landmarkBuilding(x,z,w,h,d,wall,roof){box(scene,x,h/2,z,w,h,d,mat(wall));const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,Math.max(2,h*.45),4),mat(roof));roofMesh.position.set(x,h+h*.2,z);roofMesh.rotation.y=Math.PI/4;roofMesh.castShadow=true;scene.add(roofMesh);for(let xx of [-.3,.3])box(scene,x+xx*w,h*.55,z+d/2+.03,w*.12,h*.3,.08,mat(0x9de4ed));}
+// Roads link the existing five settlements and the new landmarks.
+roadBetween(-85,-75,0,0,6);roadBetween(0,0,90,-80,6);roadBetween(0,0,-100,95,6);roadBetween(0,0,90,90,6);roadBetween(-85,-75,90,-80,4);
+// Pine Ridge: rolling green hills and a lookout tower in the northwest.
+hill(-145,-135,38,12,30,0x57964b);hill(-178,-95,26,9,34,0x6aaa50);hill(-130,-178,30,10,25,0x4f8847);
+box(scene,-150,8,-135,3,16,3,mat(0x80552f));box(scene,-150,16,-135,11,1,11,mat(0x9b713f));box(scene,-150,19,-135,7,5,7,mat(0x6b5138));
+// Sunny Shores: a small pier, beach huts and colorful umbrellas on the east coast.
+for(let i=0;i<4;i++){let x=145+i*7;box(scene,x,.45,125,5,.9,5,mat(i%2?0xf0b64d:0x58b8cf));let pole=box(scene,x,2.1,125,.18,3,.18,mat(0x80552f));const canopy=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.1,8),mat(i%2?0xf05e58:0xf4df75));canopy.position.set(x,3.8,125);scene.add(canopy)}
+for(let i=0;i<5;i++)box(scene,155+i*5,.25,145,4,.5,13,mat(0x9b7049));
+// Dusty Depot: barn, silo and hay bales in the southwest.
+landmarkBuilding(-145,135,17,9,14,0xb64d3e,0x713b35);const silo=new THREE.Mesh(new THREE.CylinderGeometry(4,4,13,12),mat(0xb9c4c6));silo.position.set(-126,6.5,130);scene.add(silo);const siloTop=new THREE.Mesh(new THREE.ConeGeometry(4.5,3,12),mat(0x9b4140));siloTop.position.set(-126,14.5,130);scene.add(siloTop);for(let i=0;i<5;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,2.2,10),mat(0xd7b34d));bale.rotation.z=Math.PI/2;bale.position.set(-155+i*4,.95,153);scene.add(bale)}
+// Neon Junction: gas station and a bright roadside sign in the southeast.
+box(scene,133,2,70,20,4,13,mat(0xe6e1d2));box(scene,133,4.4,70,22,.8,15,mat(0x39a9c5));box(scene,133,5,70,7,.25,15,mat(0xe8a84b));for(let i=0;i<3;i++){box(scene,124+i*8,1.4,80,3,2,2,mat(0x4b6575));box(scene,124+i*8,2.5,80,3,.25,2.1,mat(0xe9d75c))}box(scene,150,5,59,.8,10,.8,mat(0x535f70));box(scene,150,10,59,8,3,.8,mat(0xf04e70));
+// Crystal Lake and waterfall-like blue stream winding toward the southern shore.
+const lake=new THREE.Mesh(new THREE.CircleGeometry(17,32),mat(0x3aa9d0));lake.rotation.x=-Math.PI/2;lake.position.set(12,.045,142);scene.add(lake);for(let i=0;i<9;i++){let x=2+i*3.1,z=122-i*2.6;let seg=box(scene,x,.055,z,4,.05,8,mat(0x3aa9d0));seg.rotation.y=.35}
+// Rocky peaks frame the island without blocking the main playable routes.
+for(const [x,z,sx,sy,sz] of [[-25,-165,20,24,17],[20,-175,27,31,20],[72,145,22,18,19],[-185,20,20,22,18]]){const peak=new THREE.Mesh(new THREE.ConeGeometry(sx,sy,7),mat(0x7d8b8b));peak.position.set(x,sy/2-.2,z);peak.castShadow=true;scene.add(peak);const cap=new THREE.Mesh(new THREE.ConeGeometry(sx*.36,sy*.38,7),mat(0xe6f0ed));cap.position.set(x,sy*.78,z);scene.add(cap)}
+// Beach edge and palm-like trees add a readable island silhouette.
+for(let i=0;i<28;i++){let a=i/28*Math.PI*2,x=Math.cos(a)*207,z=Math.sin(a)*207;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,5,6),mat(0x89603a));trunk.position.set(x,2.5,z);trunk.rotation.z=Math.cos(a)*.12;scene.add(trunk);for(let j=0;j<5;j++){const leaf=box(scene,x+Math.cos(j*1.256)*1.8,5,z+Math.sin(j*1.256)*1.8,3,.18,.8,mat(0x31965b));leaf.rotation.y=j*1.256;}}
 for(let i=0;i<28;i++){let a=Math.random()*6.28,r=10+Math.random()*165;createChest(Math.cos(a)*r,Math.sin(a)*r)}
 player=makeHumanoid((skins.find(x=>x.id===data.skin)||skins[0]).color,false,(skins.find(x=>x.id===data.skin)||skins[0]).id);scene.add(player);
 for(let i=0;i<50;i++){let a=Math.random()*6.28,r=45+Math.random()*130,sk=skins[(i% (skins.length-1))+1],b=makeHumanoid(sk.color,true,sk.id);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(b);bots.push({obj:b,think:Math.random()*2,phase:Math.random()*7,alive:true,skin:sk.id,opened:0,targetChest:null})}
