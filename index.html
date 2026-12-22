@@ -35,7 +35,7 @@
 <div id="loadingScreen" aria-label="TEAPACKS ROYALE wird geladen"><div class="loadingPanel"><div class="loadingText">Deine Insel wird geladen ...</div><div class="loadingTrack"><div class="loadingFill"></div></div><div class="loadingMeta"><span>0%</span><span>⏱ Bitte warte 10 Sekunden ...</span><span>100%</span></div></div></div>
 
 <canvas id="gameCanvas"></canvas><div id="vignette"></div><div id="rotate">📱<br>Bitte drehe dein Gerät ins Querformat.</div>
-<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V23 · REALISTISCHE DÄCHER & 3D-KISTEN</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
+<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V24 · DACH & FARBIGE 3D-KISTEN</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
 <div id="lobby"><div class="lobbyPanel">
   <div class="characterLine"><div><h1 class="title">Deine Insel. Dein Team. Dein Drop.</h1><p class="subtitle">3D-Insel-Challenge mit 50 Bot-Mitspielern und schrumpfender Zone.</p></div><span class="chip" id="equippedChip">🧑‍🚀 Basis-Outfit</span></div>
   <div class="menuGrid"><button class="active" data-tab="play">▶ Spielen</button><button data-tab="shop">🛒 Shop</button><button data-tab="locker">🎒 Spind</button><button data-tab="pass">⭐ Pass</button><button data-tab="settings">⚙️ Optionen</button></div>
@@ -161,23 +161,32 @@ function createModularHouse(x,z,color){
   box(scene,x+1.05,2.3,z+half,.18,4.6,.72,trimMat);
   box(scene,x,4.55,z+half,2.25,.18,.72,trimMat);
  }
- // Realistisches Satteldach: zwei geneigte Dachflächen treffen sich oben
- // sauber am First. Die lange Dachseite verläuft entlang der Hauslänge.
- const roofMat=mat(0x8f3028),roofEdge=mat(0x4f2924),ridgeMat=mat(0x6d2924);
- const roofAngle=Math.PI/5.2, roofPanelWidth=8.2, roofPanelLength=16.8, roofCenterY=7.5;
- const roofA=new THREE.Mesh(new THREE.BoxGeometry(roofPanelWidth,.42,roofPanelLength),roofMat);
- roofA.position.set(x-3.65,roofCenterY,z);roofA.rotation.z=roofAngle;roofA.castShadow=true;roofA.receiveShadow=true;scene.add(roofA);
- const roofB=new THREE.Mesh(new THREE.BoxGeometry(roofPanelWidth,.42,roofPanelLength),roofMat);
- roofB.position.set(x+3.65,roofCenterY,z);roofB.rotation.z=-roofAngle;roofB.castShadow=true;roofB.receiveShadow=true;scene.add(roofB);
- // Dunkle Traufbretter und ein erhöhter Firstabschluss lassen das Dach wie ein echtes Ziegeldach wirken.
- for(const side of [-1,1]){
-  const fascia=box(scene,x+side*6.95,5.18,z, .22,.48,17.0,roofEdge);fascia.rotation.z=side*0.0;
-  for(let k=0;k<11;k++){
-   const tile=box(scene,x+side*(.55+k*.58),roofCenterY+(.58+k*.58)*Math.tan(roofAngle),z, .10,.08,16.55,ridgeMat);
-   tile.rotation.z=-side*roofAngle;
-  }
+ // Korrektes Satteldach: First verläuft längs über die Hausmitte (Z-Achse).
+ // Die beiden Dachflächen sind direkt aus Eckpunkten gebaut – keine fehleranfällige Rotation.
+ const roofMat=new THREE.MeshStandardMaterial({color:0x9f4437,roughness:.82,side:THREE.DoubleSide});
+ const roofTrim=mat(0x56352d);
+ const eaveY=6.35, ridgeY=9.15, halfW=7.65, halfD=8.15, roofThick=.28;
+ function roofPlane(points){
+  const g=new THREE.BufferGeometry();
+  const v=new Float32Array(points);
+  g.setAttribute('position',new THREE.BufferAttribute(v,3));
+  g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,roofMat);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+  return m;
  }
- // No flat slab under the roof: the two sloped panels form the actual roof.
+ // Linke und rechte Dachseite: beide hohen Kanten treffen exakt am First.
+ roofPlane([x-halfW,eaveY,z-halfD, x,ridgeY,z-halfD, x,ridgeY,z+halfD, x-halfW,eaveY,z+halfD]);
+ roofPlane([x,ridgeY,z-halfD, x+halfW,eaveY,z-halfD, x+halfW,eaveY,z+halfD, x,ridgeY,z+halfD]);
+ // Dunkle Traufkanten und Firstabdeckung geben dem Dach sichtbare Tiefe.
+ box(scene,x-halfW,eaveY,z, .22,.30,16.5,roofTrim);
+ box(scene,x+halfW,eaveY,z, .22,.30,16.5,roofTrim);
+ box(scene,x,ridgeY+.08,z, .38,.30,16.65,mat(0x6d2924));
+ // Giebel-Dreiecke an den beiden kurzen Hausseiten.
+ const gableMat=new THREE.MeshStandardMaterial({color:color,roughness:.9,side:THREE.DoubleSide});
+ function gable(zSide){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([
+  x-halfW,eaveY,zSide, x+halfW,eaveY,zSide, x,ridgeY,zSide
+ ],3));g.setIndex([0,1,2]);g.computeVertexNormals();const m=new THREE.Mesh(g,gableMat);scene.add(m);}
+ gable(z-halfD+.04);gable(z+halfD-.04);
  // Bright front facade trim, window sills and a distinct front door.
  const trim=mat(0xffe2a0),door=mat(0x68402b),windowFrame=mat(0xf8e8c8);
  box(scene,x,2.1,z+7.42,1.55,4.0,.18,door);
@@ -186,7 +195,7 @@ function createModularHouse(x,z,color){
  box(scene,x,4.45,z+7.45,3.2,.18,.18,trim);
  // Chimney and roof ridge details.
  box(scene,x+4.5,8.65,z-3.5,1.15,2.8,1.2,mat(0xb95b43));
- box(scene,x,9.82,z, .42,.32,17.0,ridgeMat);
+ box(scene,x,8.92,z, .28,.22,16.0,roofEdge);
  // Mehr Einrichtung: Wohnzimmer, Küche und Schlafbereich – mit freien Laufwegen.
  const wood=mat(0x98603b),woodLight=mat(0xc58a51),fabric=mat(0x347eaa),fabric2=mat(0xe3a34f),cream=mat(0xf0dfbd),metal=mat(0x465b68);
  // Trennwand mit offenem Durchgang, damit die Räume erreichbar bleiben.
@@ -235,6 +244,7 @@ for(let i=0;i<28;i++){let a=Math.random()*6.28,r=10+Math.random()*165;createChes
 player=makeHumanoid((skins.find(x=>x.id===data.skin)||skins[0]).color,false,(skins.find(x=>x.id===data.skin)||skins[0]).id);scene.add(player);
 for(let i=0;i<50;i++){let a=Math.random()*6.28,r=45+Math.random()*130,sk=skins[(i% (skins.length-1))+1],b=makeHumanoid(sk.color,true,sk.id);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(b);bots.push({obj:b,think:Math.random()*2,phase:Math.random()*7,alive:true,skin:sk.id,opened:0,targetChest:null})}
 }
+window.__installColorChest=(loaded,texture)=>{try{loaded.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(loaded);const center=bounds.getCenter(new THREE.Vector3());const minY=bounds.min.y;loaded.position.sub(center);loaded.position.y-=minY-center.y;loaded.scale.setScalar(1.12);loaded.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=new THREE.MeshStandardMaterial({map:texture,roughness:.72,metalness:.08});}});const wrapper=new THREE.Group();wrapper.add(loaded);chestTemplate=wrapper;for(const c of chests){const old=c.obj;const replacement=chestTemplate.clone(true);replacement.position.set(c.x,.77,c.z);scene.remove(old);scene.add(replacement);c.obj=replacement;}console.log('Colorful chest model installed',chests.length);}catch(e){console.error('Chest install failed',e)}};
 function init3d(){if(!window.THREE)return;renderer=new THREE.WebGLRenderer({canvas:$('gameCanvas'),antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,900);clock=new THREE.Clock();createWorld();camera.position.set(0,3,7);camera.lookAt(0,1,0);animate()}
 const islandFinds=gameWeapons.map(w=>({name:w.name,icon:w.icon,weapon:true}));
 function renderInventory(){const el=$('inventory');if(!el)return;el.innerHTML='';for(let i=0;i<6;i++){const item=i===5?{name:'Spitzhacke',icon:'⛏️'}:inventoryItems[i];const slot=document.createElement('button');slot.type='button';slot.className='invSlot'+(i===selectedSlot?' selected':'');slot.setAttribute('aria-label',item?(item.name+(i<5?', Munition '+(item.ammo||0):'')):'Leerer Slot '+(i+1));slot.innerHTML=item?`${item.icon}<small>${item.name}</small>${i<5?`<small>🔹 ${item.ammo||0}</small>`:''}`:`<span style="opacity:.35">＋</span><small>${i+1}</small>`;slot.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();selectSlot(i)});slot.addEventListener('click',e=>{e.stopPropagation();selectSlot(i)});el.appendChild(slot)}}
