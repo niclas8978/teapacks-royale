@@ -35,7 +35,7 @@
 <div id="loadingScreen" aria-label="TEAPACKS ROYALE wird geladen"><div class="loadingPanel"><div class="loadingText">Deine Insel wird geladen ...</div><div class="loadingTrack"><div class="loadingFill"></div></div><div class="loadingMeta"><span>0%</span><span>⏱ Bitte warte 10 Sekunden ...</span><span>100%</span></div></div></div>
 
 <canvas id="gameCanvas"></canvas><div id="vignette"></div><div id="rotate">📱<br>Bitte drehe dein Gerät ins Querformat.</div>
-<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V14 · WALL & INVENTORY FIX</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
+<header id="topbar"><div class="brand">🟡 TEAPACKS <b>ROYALE</b> <span style="font-size:11px">V23 · REALISTISCHE DÄCHER & 3D-KISTEN</span></div><div class="wallet"><span id="coinText">10.000 TP</span><small id="levelText">⭐ Level 1</small></div></header>
 <div id="lobby"><div class="lobbyPanel">
   <div class="characterLine"><div><h1 class="title">Deine Insel. Dein Team. Dein Drop.</h1><p class="subtitle">3D-Insel-Challenge mit 50 Bot-Mitspielern und schrumpfender Zone.</p></div><span class="chip" id="equippedChip">🧑‍🚀 Basis-Outfit</span></div>
   <div class="menuGrid"><button class="active" data-tab="play">▶ Spielen</button><button data-tab="shop">🛒 Shop</button><button data-tab="locker">🎒 Spind</button><button data-tab="pass">⭐ Pass</button><button data-tab="settings">⚙️ Optionen</button></div>
@@ -161,11 +161,22 @@ function createModularHouse(x,z,color){
   box(scene,x+1.05,2.3,z+half,.18,4.6,.72,trimMat);
   box(scene,x,4.55,z+half,2.25,.18,.72,trimMat);
  }
- // Flat roof canopy is high enough to leave the interior visible from the camera.
- // Fortnite-like pitched roof: two broad colored roof planes meet at a ridge.
- const roofMat=mat(0x9f4437),roofEdge=mat(0xf4c66b);
- const roofA=new THREE.Mesh(new THREE.BoxGeometry(8.2,.48,15.8),roofMat);roofA.position.set(x-3.65,7.5,z);roofA.rotation.z=Math.PI/5.2;roofA.castShadow=true;scene.add(roofA);
- const roofB=new THREE.Mesh(new THREE.BoxGeometry(8.2,.48,15.8),roofMat);roofB.position.set(x+3.65,7.5,z);roofB.rotation.z=-Math.PI/5.2;roofB.castShadow=true;scene.add(roofB);
+ // Realistisches Satteldach: zwei geneigte Dachflächen treffen sich oben
+ // sauber am First. Die lange Dachseite verläuft entlang der Hauslänge.
+ const roofMat=mat(0x8f3028),roofEdge=mat(0x4f2924),ridgeMat=mat(0x6d2924);
+ const roofAngle=Math.PI/5.2, roofPanelWidth=8.2, roofPanelLength=16.8, roofCenterY=7.5;
+ const roofA=new THREE.Mesh(new THREE.BoxGeometry(roofPanelWidth,.42,roofPanelLength),roofMat);
+ roofA.position.set(x-3.65,roofCenterY,z);roofA.rotation.z=roofAngle;roofA.castShadow=true;roofA.receiveShadow=true;scene.add(roofA);
+ const roofB=new THREE.Mesh(new THREE.BoxGeometry(roofPanelWidth,.42,roofPanelLength),roofMat);
+ roofB.position.set(x+3.65,roofCenterY,z);roofB.rotation.z=-roofAngle;roofB.castShadow=true;roofB.receiveShadow=true;scene.add(roofB);
+ // Dunkle Traufbretter und ein erhöhter Firstabschluss lassen das Dach wie ein echtes Ziegeldach wirken.
+ for(const side of [-1,1]){
+  const fascia=box(scene,x+side*6.95,5.18,z, .22,.48,17.0,roofEdge);fascia.rotation.z=side*0.0;
+  for(let k=0;k<11;k++){
+   const tile=box(scene,x+side*(.55+k*.58),roofCenterY+(.58+k*.58)*Math.tan(roofAngle),z, .10,.08,16.55,ridgeMat);
+   tile.rotation.z=-side*roofAngle;
+  }
+ }
  // No flat slab under the roof: the two sloped panels form the actual roof.
  // Bright front facade trim, window sills and a distinct front door.
  const trim=mat(0xffe2a0),door=mat(0x68402b),windowFrame=mat(0xf8e8c8);
@@ -175,7 +186,7 @@ function createModularHouse(x,z,color){
  box(scene,x,4.45,z+7.45,3.2,.18,.18,trim);
  // Chimney and roof ridge details.
  box(scene,x+4.5,8.65,z-3.5,1.15,2.8,1.2,mat(0xb95b43));
- box(scene,x,8.92,z, .28,.22,16.0,roofEdge);
+ box(scene,x,9.82,z, .42,.32,17.0,ridgeMat);
  // Mehr Einrichtung: Wohnzimmer, Küche und Schlafbereich – mit freien Laufwegen.
  const wood=mat(0x98603b),woodLight=mat(0xc58a51),fabric=mat(0x347eaa),fabric2=mat(0xe3a34f),cream=mat(0xf0dfbd),metal=mat(0x465b68);
  // Trennwand mit offenem Durchgang, damit die Räume erreichbar bleiben.
